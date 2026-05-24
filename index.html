@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cutting">
+<link rel="manifest" href="manifest.json">
+<title>Dieta Cutting</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg-card: #141414;
+  --bg-card-hover: #1a1a1a;
+  --border: #222;
+  --border-strong: #2e2e2e;
+  --text: #f5f5f5;
+  --text-dim: #888;
+  --text-faint: #555;
+  --accent: #c6f432;
+  --accent-dim: #8aa620;
+  --protein: #ff6b4a;
+  --carb: #ffb84a;
+  --fat: #4ab8ff;
+  --cal: #c6f432;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0 16px 100px;
+  min-height: 100vh;
+}
+
+.display { font-family: 'Anton', sans-serif; letter-spacing: 0.5px; text-transform: uppercase; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+/* HEADER */
+header {
+  padding: 24px 4px 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 18px;
+}
+.brand {
+  font-family: 'Anton', sans-serif;
+  font-size: 26px;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+.brand .accent { color: var(--accent); }
+.subtitle {
+  font-size: 10px;
+  color: var(--text-faint);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.daily-macros {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 8px;
+}
+.macro-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.macro-pill .label {
+  font-size: 9px;
+  color: var(--text-faint);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.macro-pill .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+.macro-pill.cal .value { color: var(--cal); }
+.macro-pill.prot .value { color: var(--protein); }
+.macro-pill.carb .value { color: var(--carb); }
+.macro-pill.fat .value { color: var(--fat); }
+.macro-pill .unit {
+  font-family: 'Manrope', sans-serif;
+  font-size: 10px;
+  color: var(--text-faint);
+  font-weight: 600;
+  margin-left: 2px;
+}
+
+/* TABS */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 5px;
+  margin-bottom: 24px;
+  position: sticky;
+  top: 8px;
+  z-index: 10;
+  backdrop-filter: blur(12px);
+}
+.tab {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-family: 'Manrope', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 10px 4px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+  line-height: 1.2;
+}
+.tab:active { transform: scale(0.96); }
+.tab.active {
+  background: var(--accent);
+  color: #000;
+}
+.tab .time {
+  display: block;
+  font-size: 9px;
+  font-weight: 600;
+  opacity: 0.7;
+  margin-top: 2px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* MEAL */
+.meal { display: none; animation: fadeIn 0.3s ease; }
+.meal.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.meal-header {
+  margin-bottom: 18px;
+}
+.meal-title {
+  font-family: 'Anton', sans-serif;
+  font-size: 28px;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.meal-subtitle {
+  font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.meal-macros {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 16px 0 24px;
+  padding: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.meal-macro {
+  text-align: center;
+}
+.meal-macro .v {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1;
+}
+.meal-macro .l {
+  font-size: 9px;
+  color: var(--text-faint);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-top: 6px;
+}
+.meal-macro.cal .v { color: var(--cal); }
+.meal-macro.prot .v { color: var(--protein); }
+.meal-macro.carb .v { color: var(--carb); }
+.meal-macro.fat .v { color: var(--fat); }
+
+/* SECTIONS */
+.section { margin-bottom: 28px; }
+.section-title {
+  font-family: 'Anton', sans-serif;
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title::before {
+  content: '';
+  width: 4px;
+  height: 14px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+.section-hint {
+  font-size: 10px;
+  color: var(--text-faint);
+  font-family: 'Manrope', sans-serif;
+  font-weight: 600;
+  letter-spacing: 1px;
+  margin-left: auto;
+  text-transform: uppercase;
+}
+
+/* OPTION CARDS */
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.option-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  transition: all 0.2s ease;
+}
+.option-card:active { transform: scale(0.99); background: var(--bg-card-hover); }
+.option-card .opt-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+.option-card .opt-name {
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+.option-card .opt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+  font-size: 12px;
+}
+.option-card .opt-label {
+  color: var(--text-faint);
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.option-card .opt-value {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+/* FIXED ITEMS */
+.fixed-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.fixed-item .fi-name { font-weight: 600; font-size: 13px; flex: 1; }
+.fixed-item .fi-amount {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 700;
+  text-align: right;
+}
+
+/* TIP BOX */
+.tip {
+  background: linear-gradient(135deg, rgba(198, 244, 50, 0.08), rgba(198, 244, 50, 0.02));
+  border: 1px solid rgba(198, 244, 50, 0.2);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-top: 8px;
+}
+.tip-label {
+  font-family: 'Anton', sans-serif;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.tip-text {
+  font-size: 12.5px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+/* FAB */
+.fab {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent);
+  color: #000;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 100px;
+  font-family: 'Anton', sans-serif;
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 400;
+  box-shadow: 0 8px 24px rgba(198, 244, 50, 0.25), 0 0 0 1px rgba(0,0,0,0.1);
+  cursor: pointer;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fab:active { transform: translateX(-50%) scale(0.95); }
+.fab svg { width: 16px; height: 16px; }
+
+/* MODAL */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.2s ease;
+}
+.modal.active { display: flex; }
+.modal-content {
+  background: var(--bg);
+  border-top: 1px solid var(--border-strong);
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-width: 520px;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 20px 16px 40px;
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.modal-handle {
+  width: 40px;
+  height: 4px;
+  background: var(--border-strong);
+  border-radius: 4px;
+  margin: 0 auto 16px;
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.modal-title {
+  font-family: 'Anton', sans-serif;
+  font-size: 22px;
+}
+.modal-close {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.recipe {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.recipe-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.recipe-title {
+  font-family: 'Anton', sans-serif;
+  font-size: 17px;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+.recipe-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.recipe-macro {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.recipe-macro.cal { background: rgba(198, 244, 50, 0.15); color: var(--cal); }
+.recipe-macro.prot { background: rgba(255, 107, 74, 0.15); color: var(--protein); }
+.recipe-macro.carb { background: rgba(255, 184, 74, 0.15); color: var(--carb); }
+.recipe-macro.fat { background: rgba(74, 184, 255, 0.15); color: var(--fat); }
+.recipe details { margin-top: 8px; }
+.recipe summary {
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 6px 0;
+  list-style: none;
+}
+.recipe summary::after {
+  content: '+';
+  float: right;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  color: var(--accent);
+}
+.recipe details[open] summary::after { content: '−'; }
+.recipe-body {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text);
+  padding-top: 8px;
+}
+.recipe-body strong { color: var(--accent); font-weight: 700; }
+.ingredient-list { padding-left: 14px; margin: 4px 0; }
+.ingredient-list li { padding: 2px 0; list-style: none; position: relative; }
+.ingredient-list li::before {
+  content: '•';
+  color: var(--accent);
+  position: absolute;
+  left: -12px;
+  font-weight: 700;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="brand">CUT<span class="accent">.</span></div>
+      <div class="subtitle">Dieta Gabriel</div>
+    </div>
+    <div style="text-align: right;">
+      <div class="subtitle" style="margin-bottom: 4px;">Meta diária</div>
+      <div class="mono" style="font-size: 18px; font-weight: 700; color: var(--accent);">2.700 kcal</div>
+    </div>
+  </div>
+
+  <div class="daily-macros">
+    <div class="macro-pill cal">
+      <div class="label">Calorias</div>
+      <div class="value">2700<span class="unit">kcal</span></div>
+    </div>
+    <div class="macro-pill prot">
+      <div class="label">Prot</div>
+      <div class="value">200<span class="unit">g</span></div>
+    </div>
+    <div class="macro-pill carb">
+      <div class="label">Carbo</div>
+      <div class="value">340<span class="unit">g</span></div>
+    </div>
+    <div class="macro-pill fat">
+      <div class="label">Gord</div>
+      <div class="value">60<span class="unit">g</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-meal="cafe">Café<span class="time">08:00</span></button>
+  <button class="tab" data-meal="almoco">Almoço<span class="time">11:50</span></button>
+  <button class="tab" data-meal="lanche">Lanche<span class="time">16:00</span></button>
+  <button class="tab" data-meal="jantar">Jantar<span class="time">18:50</span></button>
+</nav>
+
+<!-- CAFÉ DA MANHÃ -->
+<section class="meal active" id="cafe">
+  <div class="meal-header">
+    <h1 class="meal-title">Café da Manhã</h1>
+    <div class="meal-subtitle">Aproximadamente 8h</div>
+  </div>
+
+  <div class="meal-macros">
+    <div class="meal-macro cal"><div class="v">810</div><div class="l">kcal</div></div>
+    <div class="meal-macro prot"><div class="v">55g</div><div class="l">prot</div></div>
+    <div class="meal-macro carb"><div class="v">100g</div><div class="l">carbo</div></div>
+    <div class="meal-macro fat"><div class="v">19g</div><div class="l">gord</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Base Fixa</div>
+    <div class="fixed-item">
+      <div class="fi-name">Banana grande</div>
+      <div class="fi-amount">130g<br><span style="color: var(--text-faint); font-weight: 500;">1 unidade</span></div>
+    </div>
+    <div class="fixed-item">
+      <div class="fi-name">Leite desnatado</div>
+      <div class="fi-amount">200ml<br><span style="color: var(--text-faint); font-weight: 500;">1 copo americano</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Carboidrato <span class="section-hint">escolha 1</span></div>
+    <div class="options">
+      <div class="option-card">
+        <div class="opt-num">OPT 01</div>
+        <div class="opt-name">Pão francês</div>
+        <div class="opt-grid">
+          <div><div class="opt-label">Peso</div><div class="opt-value">100g</div></div>
+          <div><div class="opt-label">Medida</div><div class="opt-value">2 unidades</div></div>
+        </div>
+      </div>
+      <div class="option-card">
+        <div class="opt-num">OPT 02</div>
+        <div class="opt-name">Aveia em flocos</div>
+        <div class="opt-grid">
+          <div><div class="opt-label">Peso</div><div class="opt-value">70g</div></div>
+          <div><div class="opt-label">Medida</div><div class="opt-value">7 c. sopa cheias</div></div>
+        </div>
+      </div>
+      <div class="option-card">
+        <div class="opt-num">OPT 03</div>
+        <div class="opt-name">Tapioca</div>
+        <div class="opt-grid">
+          <div><div class="opt-label">Peso</div><div class="opt-value">60g hidratada</div></div>
+          <div><div class="opt-label">Medida</div><div class="opt-value">4 c. sopa cheias</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Proteína <span class="section-hint">escolha 1</span></div>
+    <div class="options">
+      <div class="option-card">
+        <div class="opt-num">OPT 01 • PÓS TREINO</div>
+        <div class="opt-name">3 ovos inteiros + 1 scoop whey</div>
+        <div class="opt-grid">
+          <div><div class="opt-label">Ovos</div><div class="opt-value">150g (3 un)</div></div>
+          <div><div class="opt-label">Whey</div><div class="opt-value">30g (1 dose)</div></div>
+        </div>
+      </div>
+      <div class="option-card">
+        <div class="opt-num">OPT 02 • PÓS TREINO</div>
+        <div class="opt-name">4 ovos inteiros + meia dose whey</div>
+        <div class="opt-grid">
+          <div><div class="opt-label">Ovos</div><div class="opt-value">200g (4 un)</div></div>
+          <div><div class="opt-label">Whey</div><div class="opt-value">15g (½ dose)</div></div>
+        </div>
+      </div>
+      <div class="option-card">
+        <div class="opt-num">OPT 03 • SEM TREINO DE MANHÃ</div>
+        <div class="opt-name">Omelete de 4 ovos + queijo</div>
+        <div class="opt-grid">
+          <div><div class="opt-label">Ovos</div><div class="opt-value">200g (4 un)</div></div>
+          <div><div class="opt-label">Muçarela</div><div class="opt-value">30g (1 fatia)</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip" style="background: linear-gradient(135deg, rgba(74, 184, 255, 0.08), rgba(74, 184, 255, 0.02)); border-color: rgba(74, 184, 255, 0.2);">
+    <div class="tip-label" style="color: var(--fat);">Dia sem treino de manhã (terça)</div>
+    <div class="tip-text">Na terça você treina 17:10, então o café não é mais pós treino. Use a OPT 03 (sem whey, comida real). Seu pré treino passa a ser o lanche das 16h e o pós treino vira o jantar das 18:50, que já tem proteína e carbo bem posicionados. Os macros do dia continuam os mesmos.</div>
+  </div>
+</section>
+
+<!-- ALMOÇO -->
+<section class="meal" id="almoco">
+  <div class="meal-header">
+    <h1 class="meal-title">Almoço</h1>
+    <div class="meal-subtitle">11:50 • durante a semana</div>
+  </div>
+
+  <div class="meal-macros">
+    <div class="meal-macro cal"><div class="v">780</div><div class="l">kcal</div></div>
+    <div class="meal-macro prot"><div class="v">57g</div><div class="l">prot</div></div>
+    <div class="meal-macro carb"><div class="v">105g</div><div class="l">carbo</div></div>
+    <div class="meal-macro fat"><div class="v">17g</div><div class="l">gord</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Carboidrato <span class="section-hint">escolha 1</span></div>
+    <div class="options">
+      <div class="option-card">
+        <div class="opt-num">OPT 01</div>
+        <div class="opt-name">Arroz branco cozido</div>
+        <div class="opt-grid">
+          <div><div class="opt-label">Peso</div><div class="opt-value">280g</div></div>
+          <div><div class="opt-label">Medida</div><div class="opt-value">10 c. sopa</div></div>
+        </div>
+      </div>
+      <div class="option-card">
+        <div class="opt-num">OPT 02</div>
+        <div class="opt-name">Macarrão cozido</div>
+        <div class="opt-grid">
+          <div><div class="opt-label">Peso</div><div class="opt-value">230g</div></div>
+          <div><div class="opt-label">Medida</div><div class="opt-value">6 c. sopa</div></div>
+        </div>
+      </div>
+      <div class="option-card">
+        <div class="opt-num">OPT 03</div>
+        <div class="opt-name">Batata doce ou inglesa</div>
+        <div class="opt-grid">
+          <div><div class="opt-label">Peso</div><div class="opt-value">400g</div></div>
+          <div><div class="opt-label">Medida</div><div class="opt-value">1 grande ou 2 médias</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Leguminosa <span class="section-hint">opcional</span></div>
+    <div class="fixed-item" style="border-left-color: var(--carb);">
+      <div class="fi-name">Feijão <span style="color: var(--text-faint);">ou</span> lentilha cozido</div>
+      <div class="fi-amount">120g<br><span style="color: var(--text-faint); font-weight: 500;">4 c. sopa da concha</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Proteína <span class="section-hint">escolha 1</span></div>
+    <div class="options">
+      <div class="option-card">
+        <div class="opt-num">OPT 01</div>
+        <div class="opt-name">Peito de frango grelhado</div>
+        <div class="opt-grid">
+          <div><div class="opt-label">Peso</div><div class="opt-value">150g</div></div>
+          <div><div class="opt-label">Medida</div><div class="opt-value">1 filé médio</div></div>
+        </div>
+      </div>
+      <div class="option-card">
+        <div class="opt-num">OPT 02</div>
+        <div class="opt-name">Carne moída magra (patinho)</div>
+        <div class="opt-grid">
+          <div><div class="opt-label">Peso</div><div class="opt-value">140g</div></div>
+          <div><div class="opt-label">Medida</div><div class="opt-value">5 c. sopa cheias</div></div>
+        </div>
+      </div>
+      <div class="option-card">
+        <div class="opt-num">OPT 03</div>
+        <div class="opt-name">Ovos + frango</div>
+        <div class="opt-grid">
+          <div><div class="opt-label">Ovos</div><div class="opt-value">100g (2 un)</div></div>
+          <div><div class="opt-label">Frango</div><div class="opt-value">100g (filé pequeno)</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Extras</div>
+    <div class="fixed-item">
+      <div class="fi-name">Vegetais livres (brócolis, cenoura, couve)</div>
+      <div class="fi-amount">150g<br><span style="color: var(--text-faint); font-weight: 500;">à vontade</span></div>
+    </div>
+    <div class="fixed-item" style="border-left-color: var(--carb);">
+      <div class="fi-name">Beterraba ou milho <span style="color: var(--carb); font-size: 11px;">contam como carbo</span></div>
+      <div class="fi-amount">até 80g<br><span style="color: var(--text-faint); font-weight: 500;">tire 2 c. do arroz</span></div>
+    </div>
+    <div class="fixed-item">
+      <div class="fi-name">Azeite extravirgem</div>
+      <div class="fi-amount">13g<br><span style="color: var(--text-faint); font-weight: 500;">1 c. sopa</span></div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-label">Leguminosa e vegetais com carbo</div>
+    <div class="tip-text">Feijão ou lentilha é opcional. Se tirar, adicione 2 colheres no carboidrato principal pra não perder energia. Beterraba e milho têm carboidrato de verdade (milho quase 100 kcal/100g), então se for colocar, tire um pouco do arroz ou macarrão pra compensar. Brócolis, cenoura e couve podem ir à vontade.</div>
+  </div>
+</section>
+
+<!-- LANCHE -->
+<section class="meal" id="lanche">
+  <div class="meal-header">
+    <h1 class="meal-title">Lanche da Tarde</h1>
+    <div class="meal-subtitle">16:00 • flexível</div>
+  </div>
+
+  <div class="meal-macros">
+    <div class="meal-macro cal"><div class="v">420</div><div class="l">kcal</div></div>
+    <div class="meal-macro prot"><div class="v">35g</div><div class="l">prot</div></div>
+    <div class="meal-macro carb"><div class="v">60g</div><div class="l">carbo</div></div>
+    <div class="meal-macro fat"><div class="v">7g</div><div class="l">gord</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Versão Padrão <span class="section-hint">shake reforçado</span></div>
+    <div class="options">
+      <div class="option-card">
+        <div class="opt-num">RECEITA</div>
+        <div class="opt-name">Shake completo</div>
+        <div class="opt-grid" style="grid-template-columns: 1fr;">
+          <div><div class="opt-label">Ingredientes</div><div class="opt-value" style="line-height: 1.7; font-family: Manrope; font-size: 12.5px;">1 scoop whey (30g)<br>250ml leite semidesnatado<br>1 banana grande (130g)<br>30g aveia (3 c. sopa)</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Alternativas <span class="section-hint">se enjoar do shake</span></div>
+    <div class="options">
+      <div class="option-card">
+        <div class="opt-num">ALT 01</div>
+        <div class="opt-name">Tapioca recheada</div>
+        <div class="opt-grid" style="grid-template-columns: 1fr;">
+          <div><div class="opt-label">Composição</div><div class="opt-value" style="line-height: 1.7; font-family: Manrope; font-size: 12.5px;">60g massa de tapioca + 100g frango desfiado + 1 banana de sobremesa</div></div>
+        </div>
+      </div>
+      <div class="option-card">
+        <div class="opt-num">ALT 02</div>
+        <div class="opt-name">Iogurte bowl</div>
+        <div class="opt-grid" style="grid-template-columns: 1fr;">
+          <div><div class="opt-label">Composição</div><div class="opt-value" style="line-height: 1.7; font-family: Manrope; font-size: 12.5px;">200g iogurte natural desnatado + 1 scoop whey + 40g granola sem açúcar + 1 banana</div></div>
+        </div>
+      </div>
+      <div class="option-card">
+        <div class="opt-num">ALT 03</div>
+        <div class="opt-name">Sanduíche</div>
+        <div class="opt-grid" style="grid-template-columns: 1fr;">
+          <div><div class="opt-label">Composição</div><div class="opt-value" style="line-height: 1.7; font-family: Manrope; font-size: 12.5px;">2 fatias pão integral + 100g atum em água + 1 maçã + 1 copo de leite com whey</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-label">Segunda, antes do futebol</div>
+    <div class="tip-text">Na segunda, se sentir queda de energia perto das 22h, adicione 1 fruta ou meia dose de whey 30 min antes do jogo. Glicemia estável faz diferença na performance.</div>
+  </div>
+</section>
+
+<!-- JANTAR -->
+<section class="meal" id="jantar">
+  <div class="meal-header">
+    <h1 class="meal-title">Jantar</h1>
+    <div class="meal-subtitle">18:50 • durante a semana</div>
+  </div>
+
+  <div class="meal-macros">
+    <div class="meal-macro cal"><div class="v">690</div><div class="l">kcal</div></div>
+    <div class="meal-macro prot"><div class="v">53g</div><div class="l">prot</div></div>
+    <div class="meal-macro carb"><div class="v">75g</div><div class="l">carbo</div></div>
+    <div class="meal-macro fat"><div class="v">17g</div><div class="l">gord</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Carboidrato <span class="section-hint">escolha 1</span></div>
+    <div class="options">
+      <div class="option-card">
+        <div class="opt-num">OPT 01</div>
+        <div class="opt-name">Arroz branco cozido</div>
+        <div class="opt-grid">
+          <div><div class="opt-label">Peso</div><div class="opt-value">200g</div></div>
+          <div><div class="opt-label">Medida</div><div class="opt-value">7 c. sopa</div></div>
+        </div>
+      </div>
+      <div class="option-card">
+        <div class="opt-num">OPT 02</div>
+        <div class="opt-name">Macarrão cozido</div>
+        <div class="opt-grid">
+          <div><div class="opt-label">Peso</div><div class="opt-value">160g</div></div>
+          <div><div class="opt-label">Medida</div><div class="opt-value">4 a 5 c. sopa</div></div>
+        </div>
+      </div>
+      <div class="option-card">
+        <div class="opt-num">OPT 03</div>
+        <div class="opt-name">Batata doce ou inglesa</div>
+        <div class="opt-grid">
+          <div><div class="opt-label">Peso</div><div class="opt-value">300g</div></div>
+          <div><div class="opt-label">Medida</div><div class="opt-value">1 média grande</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Leguminosa <span class="section-hint">opcional</span></div>
+    <div class="fixed-item" style="border-left-color: var(--carb);">
+      <div class="fi-name">Feijão <span style="color: var(--text-faint);">ou</span> lentilha cozido</div>
+      <div class="fi-amount">80g<br><span style="color: var(--text-faint); font-weight: 500;">2,5 c. sopa</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Proteína <span class="section-hint">escolha 1</span></div>
+    <div class="options">
+      <div class="option-card">
+        <div class="opt-num">OPT 01</div>
+        <div class="opt-name">Peito de frango</div>
+        <div class="opt-grid">
+          <div><div class="opt-label">Peso</div><div class="opt-value">150g</div></div>
+          <div><div class="opt-label">Medida</div><div class="opt-value">1 filé médio</div></div>
+        </div>
+      </div>
+      <div class="option-card">
+        <div class="opt-num">OPT 02</div>
+        <div class="opt-name">Carne moída magra</div>
+        <div class="opt-grid">
+          <div><div class="opt-label">Peso</div><div class="opt-value">140g</div></div>
+          <div><div class="opt-label">Medida</div><div class="opt-value">5 c. sopa cheias</div></div>
+        </div>
+      </div>
+      <div class="option-card">
+        <div class="opt-num">OPT 03</div>
+        <div class="opt-name">Ovos + frango</div>
+        <div class="opt-grid">
+          <div><div class="opt-label">Ovos</div><div class="opt-value">100g (2 un)</div></div>
+          <div><div class="opt-label">Frango</div><div class="opt-value">100g (filé pequeno)</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Extras</div>
+    <div class="fixed-item">
+      <div class="fi-name">Vegetais livres (brócolis, cenoura, couve)</div>
+      <div class="fi-amount">150g<br><span style="color: var(--text-faint); font-weight: 500;">à vontade</span></div>
+    </div>
+    <div class="fixed-item" style="border-left-color: var(--carb);">
+      <div class="fi-name">Beterraba ou milho <span style="color: var(--carb); font-size: 11px;">contam como carbo</span></div>
+      <div class="fi-amount">até 80g<br><span style="color: var(--text-faint); font-weight: 500;">tire 2 c. do arroz</span></div>
+    </div>
+    <div class="fixed-item">
+      <div class="fi-name">Azeite extravirgem</div>
+      <div class="fi-amount">13g<br><span style="color: var(--text-faint); font-weight: 500;">1 c. sopa</span></div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-label">Segunda: jogo às 22h</div>
+    <div class="tip-text">Só na segunda você tem futebol à noite. A janela de 3h entre o jantar e o jogo é confortável, e se for partida intensa capricha um pouco mais no carboidrato dessa refeição. Nos outros dias, jantar normal.</div>
+  </div>
+</section>
+
+<!-- FAB RECEITAS -->
+<button class="fab" onclick="document.getElementById('modal').classList.add('active')">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
+  5 Receitas
+</button>
+
+<!-- MODAL RECEITAS -->
+<div class="modal" id="modal" onclick="if(event.target===this) this.classList.remove('active')">
+  <div class="modal-content">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">5 Receitas</div>
+      <button class="modal-close" onclick="document.getElementById('modal').classList.remove('active')">×</button>
+    </div>
+
+    <div class="recipe">
+      <div class="recipe-num">RECEITA 01 • ALMOÇO/JANTAR</div>
+      <div class="recipe-title">Strogonoff Fit de Frango</div>
+      <div class="recipe-macros">
+        <span class="recipe-macro cal">770 kcal</span>
+        <span class="recipe-macro prot">55g P</span>
+        <span class="recipe-macro carb">100g C</span>
+        <span class="recipe-macro fat">15g G</span>
+      </div>
+      <details>
+        <summary>Ver receita</summary>
+        <div class="recipe-body">
+          <strong>Ingredientes</strong>
+          <ul class="ingredient-list">
+            <li>150g de peito de frango em cubos</li>
+            <li>100g de cogumelos paris fatiados</li>
+            <li>100g de iogurte natural desnatado</li>
+            <li>1 c. sopa de extrato de tomate (15g)</li>
+            <li>Cebola, alho, mostarda, sal, pimenta</li>
+            <li>1 c. chá de azeite (5g)</li>
+            <li>280g arroz cozido + 120g feijão</li>
+          </ul>
+          <strong>Preparo</strong><br>
+          Refogue cebola e alho no azeite, doure o frango, adicione cogumelos. Quando reduzir a água, acrescente extrato de tomate, mostarda e finalize com iogurte fora do fogo (não pode ferver senão talha).
+        </div>
+      </details>
+    </div>
+
+    <div class="recipe">
+      <div class="recipe-num">RECEITA 02 • ALMOÇO/JANTAR</div>
+      <div class="recipe-title">Bowl Mexicano de Carne Moída</div>
+      <div class="recipe-macros">
+        <span class="recipe-macro cal">790 kcal</span>
+        <span class="recipe-macro prot">58g P</span>
+        <span class="recipe-macro carb">102g C</span>
+        <span class="recipe-macro fat">18g G</span>
+      </div>
+      <details>
+        <summary>Ver receita</summary>
+        <div class="recipe-body">
+          <strong>Ingredientes</strong>
+          <ul class="ingredient-list">
+            <li>140g de carne moída patinho</li>
+            <li>280g de arroz cozido</li>
+            <li>120g de feijão preto</li>
+            <li>50g de milho cozido (2 c. sopa)</li>
+            <li>30g de abacate (2 c. sopa)</li>
+            <li>Tomate picado, cebola roxa, coentro, limão, pimenta</li>
+          </ul>
+          <strong>Preparo</strong><br>
+          Refogue a carne com cebola, alho, cominho, páprica defumada e pimenta. Monte o bowl em camadas. Dispensa azeite porque o abacate já entra como gordura.
+        </div>
+      </details>
+    </div>
+
+    <div class="recipe">
+      <div class="recipe-num">RECEITA 03 • ALMOÇO/JANTAR</div>
+      <div class="recipe-title">Macarrão à Bolonhesa Proteico</div>
+      <div class="recipe-macros">
+        <span class="recipe-macro cal">780 kcal</span>
+        <span class="recipe-macro prot">57g P</span>
+        <span class="recipe-macro carb">105g C</span>
+        <span class="recipe-macro fat">16g G</span>
+      </div>
+      <details>
+        <summary>Ver receita</summary>
+        <div class="recipe-body">
+          <strong>Ingredientes</strong>
+          <ul class="ingredient-list">
+            <li>100g de macarrão cru (~300g cozido)</li>
+            <li>140g de carne moída magra</li>
+            <li>150g de molho de tomate caseiro</li>
+            <li>30g de queijo cottage por cima</li>
+            <li>Manjericão, alho, cebola</li>
+            <li>1 c. chá de azeite (5g)</li>
+            <li>100g de folhas verdes de salada</li>
+          </ul>
+          <strong>Preparo</strong><br>
+          Bolonhesa clássica. O queijo cottage substitui o parmesão e mantém proteína alta com menos gordura.
+        </div>
+      </details>
+    </div>
+
+    <div class="recipe">
+      <div class="recipe-num">RECEITA 04 • LANCHE</div>
+      <div class="recipe-title">Panqueca Proteica de Aveia</div>
+      <div class="recipe-macros">
+        <span class="recipe-macro cal">510 kcal</span>
+        <span class="recipe-macro prot">40g P</span>
+        <span class="recipe-macro carb">65g C</span>
+        <span class="recipe-macro fat">13g G</span>
+      </div>
+      <details>
+        <summary>Ver receita</summary>
+        <div class="recipe-body">
+          <strong>Ingredientes</strong>
+          <ul class="ingredient-list">
+            <li>70g aveia em flocos (7 c. sopa)</li>
+            <li>1 banana média amassada (100g)</li>
+            <li>2 ovos inteiros</li>
+            <li>1 scoop de whey (30g)</li>
+            <li>Canela, fermento</li>
+            <li>150ml leite desnatado pra bater</li>
+            <li>1 c. chá de pasta de amendoim (5g)</li>
+          </ul>
+          <strong>Preparo</strong><br>
+          Bata tudo no liquidificador (exceto a pasta), faça panquecas pequenas em frigideira antiaderente. Substitui o lanche quando bater preguiça do shake.
+        </div>
+      </details>
+    </div>
+
+    <div class="recipe">
+      <div class="recipe-num">RECEITA 05 • ALMOÇO/JANTAR</div>
+      <div class="recipe-title">Tilápia ao Forno com Purê</div>
+      <div class="recipe-macros">
+        <span class="recipe-macro cal">720 kcal</span>
+        <span class="recipe-macro prot">50g P</span>
+        <span class="recipe-macro carb">95g C</span>
+        <span class="recipe-macro fat">15g G</span>
+      </div>
+      <details>
+        <summary>Ver receita</summary>
+        <div class="recipe-body">
+          <strong>Ingredientes</strong>
+          <ul class="ingredient-list">
+            <li>180g de filé de tilápia</li>
+            <li>350g de batata doce (1 grande)</li>
+            <li>200g de brócolis e cenoura no vapor</li>
+            <li>1 c. sopa de azeite (13g)</li>
+            <li>Suco de limão, alho, ervas (alecrim, tomilho)</li>
+            <li>100g de feijão de acompanhamento</li>
+          </ul>
+          <strong>Preparo</strong><br>
+          Tilápia ao forno por 15 min com limão, alho e ervas. Batata doce cozida e amassada vira purê com um fio de azeite. Legumes no vapor.
+        </div>
+      </details>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const tabs = document.querySelectorAll('.tab');
+const meals = document.querySelectorAll('.meal');
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    const target = tab.dataset.meal;
+    tabs.forEach(t => t.classList.remove('active'));
+    meals.forEach(m => m.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(target).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+// Sugere refeição baseado no horário
+function suggestMeal() {
+  const h = new Date().getHours();
+  let target = 'cafe';
+  if (h >= 10 && h < 14) target = 'almoco';
+  else if (h >= 14 && h < 18) target = 'lanche';
+  else if (h >= 18 && h < 22) target = 'jantar';
+  
+  // Só auto seleciona na primeira carga
+  if (!sessionStorage.getItem('mealOpened')) {
+    document.querySelector(`.tab[data-meal="${target}"]`).click();
+    sessionStorage.setItem('mealOpened', '1');
+  }
+}
+suggestMeal();
+</script>
+
+</body>
+</html>
